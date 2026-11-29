@@ -14,6 +14,7 @@ import { Transactional } from 'typeorm-transactional';
 
 import { CLOCK, type Clock } from '@/core/clock/clock';
 import { ConfigService } from '@/core/config/config.service';
+import { TooManyRequestsException } from '@/core/http/too-many-requests.exception';
 import { MailService } from '@/core/mail/mail.service';
 import { MailDeliveryError } from '@/core/mail/mail.types';
 import { EmailAlreadyRegisteredError } from '@/modules/users/email-already-registered.error';
@@ -21,15 +22,15 @@ import { User } from '@/modules/users/user.entity';
 import { UserStatus } from '@/modules/users/user-status.enum';
 import { UsersService } from '@/modules/users/users.service';
 
+import { PasswordHasher } from '../crypto/password-hasher';
+import { SecretHasher } from '../crypto/secret-hasher';
 import { ConfirmRegistrationDto } from './dto/confirm-registration.dto';
 import { RegisterDto } from './dto/register.dto';
 import { ResendRegistrationDto } from './dto/resend-registration.dto';
-import { PasswordHasher } from './password-hasher';
-import { RegistrationChallenge } from './registration-challenge.entity';
+import { RegistrationChallenge } from './entities/registration-challenge.entity';
 import { buildMagicLinkMail, buildOtpMail } from './registration-mail';
 import { RegistrationMethod } from './registration-method.enum';
-import { SecretHasher } from './secret-hasher';
-import { TooManyRequestsException } from './too-many-requests.exception';
+import type { RegisterResult } from './registration.types';
 
 const EXPIRES_IN_SECONDS = 600;
 const RESEND_AFTER_SECONDS = 60;
@@ -46,17 +47,6 @@ type ConfirmOutcome = { attemptId?: string } & (
 );
 
 type Rejection = Extract<ConfirmOutcome, { kind: 'rejected' }>;
-
-export type RegisterResult =
-  | { kind: 'created'; user: User }
-  | {
-      kind: 'verification';
-      confirmationRequired: true;
-      method: RegistrationMethod;
-      attemptId: string;
-      expiresInSeconds: number;
-      resendAfterSeconds: number;
-    };
 
 type VerificationResult = Extract<RegisterResult, { kind: 'verification' }>;
 

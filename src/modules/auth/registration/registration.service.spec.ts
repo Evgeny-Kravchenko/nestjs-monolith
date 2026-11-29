@@ -19,14 +19,12 @@ import { UserStatus } from '@/modules/users/user-status.enum';
 import { UsersService } from '@/modules/users/users.service';
 
 import { FixedClock } from '../../../../test/support/fixed-clock';
-import { PasswordHasher } from './password-hasher';
-import { RegistrationChallenge } from './registration-challenge.entity';
+import { PasswordHasher } from '../crypto/password-hasher';
+import { RegistrationChallenge } from './entities/registration-challenge.entity';
 import { RegistrationMethod } from './registration-method.enum';
-import {
-  type RegisterResult,
-  RegistrationService,
-} from './registration.service';
-import { SecretHasher } from './secret-hasher';
+import { RegistrationService } from './registration.service';
+import type { RegisterResult } from './registration.types';
+import { SecretHasher } from '../crypto/secret-hasher';
 
 // The transaction itself is covered by the e2e suite against real Postgres
 jest.mock('typeorm-transactional', () => ({

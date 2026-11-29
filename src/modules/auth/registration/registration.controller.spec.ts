@@ -15,7 +15,7 @@ import { UserResponse } from './dto/user.response';
 import { VerificationRequiredResponse } from './dto/verification-required.response';
 import { RegistrationController } from './registration.controller';
 import { RegistrationMethod } from './registration-method.enum';
-import { RegistrationThrottlerGuard } from './registration-throttler.guard';
+import { RegistrationThrottlerGuard } from './http/registration-throttler.guard';
 import { RegistrationService } from './registration.service';
 
 describe('RegistrationController', () => {

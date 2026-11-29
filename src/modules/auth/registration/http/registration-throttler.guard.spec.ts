@@ -3,7 +3,7 @@ import { Reflector } from '@nestjs/core';
 import { ThrottlerStorage } from '@nestjs/throttler';
 
 import { RegistrationThrottlerGuard } from './registration-throttler.guard';
-import { TooManyRequestsException } from './too-many-requests.exception';
+import { TooManyRequestsException } from '@/core/http/too-many-requests.exception';
 
 // Exposes the protected hook under test
 class TestableGuard extends RegistrationThrottlerGuard {

@@ -29,8 +29,8 @@ import { RegisterDto } from './dto/register.dto';
 import { ResendRegistrationDto } from './dto/resend-registration.dto';
 import { UserResponse } from './dto/user.response';
 import { VerificationRequiredResponse } from './dto/verification-required.response';
-import { RegistrationThrottlerGuard } from './registration-throttler.guard';
-import { RegistrationValidationLogFilter } from './registration-validation-log.filter';
+import { RegistrationThrottlerGuard } from './http/registration-throttler.guard';
+import { RegistrationValidationLogFilter } from './http/registration-validation-log.filter';
 import { RegistrationService } from './registration.service';
 
 // Named throttlers must be skipped by name: confirm and resend skip only 'registration'

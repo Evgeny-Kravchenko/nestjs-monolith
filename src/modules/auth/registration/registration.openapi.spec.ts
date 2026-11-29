@@ -6,7 +6,7 @@ import { DocumentBuilder, OpenAPIObject, SwaggerModule } from '@nestjs/swagger';
 import { Test } from '@nestjs/testing';
 
 import { RegistrationController } from './registration.controller';
-import { RegistrationThrottlerGuard } from './registration-throttler.guard';
+import { RegistrationThrottlerGuard } from './http/registration-throttler.guard';
 import { RegistrationService } from './registration.service';
 
 type SchemaObject = Exclude<

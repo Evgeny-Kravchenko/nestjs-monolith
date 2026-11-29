@@ -1,7 +1,7 @@
 import { ExecutionContext, Injectable, Logger } from '@nestjs/common';
 import { ThrottlerGuard } from '@nestjs/throttler';
 
-import { TooManyRequestsException } from './too-many-requests.exception';
+import { TooManyRequestsException } from '@/core/http/too-many-requests.exception';
 
 // Throttled requests never reach the handler, so the guard is the only place to log them
 @Injectable()

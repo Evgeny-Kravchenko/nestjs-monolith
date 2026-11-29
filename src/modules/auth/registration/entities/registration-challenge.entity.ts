@@ -11,9 +11,9 @@ import {
 } from 'typeorm';
 
 // Relative on purpose: the TypeORM CLI loads entities without tsconfig-paths, so `@/` breaks there
-import { User } from '../../users/user.entity';
+import { User } from '../../../users/user.entity';
 
-import { RegistrationMethod } from './registration-method.enum';
+import { RegistrationMethod } from '../registration-method.enum';
 
 @Entity('registration_challenges')
 @Check('CHK_registration_challenges_attempts', 'attempts BETWEEN 0 AND 5')

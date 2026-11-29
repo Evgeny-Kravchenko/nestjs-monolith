@@ -3,7 +3,7 @@ import { getMetadataArgsStorage } from 'typeorm';
 import { User } from '@/modules/users/user.entity';
 
 import { RegistrationChallenge } from './registration-challenge.entity';
-import { RegistrationMethod } from './registration-method.enum';
+import { RegistrationMethod } from '../registration-method.enum';
 
 describe('RegistrationChallenge entity', () => {
   const storage = getMetadataArgsStorage();

@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 import { RegistrationMethod } from '../registration-method.enum';
-import type { RegisterResult } from '../registration.service';
+import type { RegisterResult } from '../registration.types';
 
 export class VerificationRequiredResponse {
   @ApiProperty({ enum: [true] })
