@@ -10,7 +10,10 @@ import { UsersService } from './users.service';
 describe('UsersService', () => {
   let service: UsersService;
   let repository: jest.Mocked<
-    Pick<Repository<User>, 'create' | 'save' | 'findOneBy' | 'update'>
+    Pick<
+      Repository<User>,
+      'create' | 'save' | 'findOneBy' | 'findOne' | 'update'
+    >
   >;
 
   const email = 'new@example.com';
@@ -29,6 +32,7 @@ describe('UsersService', () => {
         Promise.resolve({ id: 'user-id', ...user } as User),
       ),
       findOneBy: jest.fn(),
+      findOne: jest.fn(),
       update: jest.fn(),
     } as unknown as typeof repository;
 
@@ -126,6 +130,104 @@ describe('UsersService', () => {
       repository.findOneBy.mockResolvedValueOnce(null);
 
       await expect(service.findByEmail(email)).resolves.toBeNull();
+    });
+  });
+
+  describe('findCredentialsByEmail', () => {
+    it('should select id, status and the password hash by the given (already normalized) email', async () => {
+      repository.findOne.mockResolvedValueOnce({
+        id: 'user-id',
+        status: UserStatus.Active,
+        passwordHash,
+      } as User);
+
+      await expect(service.findCredentialsByEmail(email)).resolves.toEqual({
+        id: 'user-id',
+        status: UserStatus.Active,
+        passwordHash,
+      });
+      expect(repository.findOne).toHaveBeenCalledWith({
+        select: { id: true, status: true, passwordHash: true },
+        where: { email },
+      });
+    });
+
+    it('should return null when no user has the email', async () => {
+      repository.findOne.mockResolvedValueOnce(null);
+
+      await expect(service.findCredentialsByEmail(email)).resolves.toBeNull();
+    });
+  });
+
+  describe('findStatusById', () => {
+    it('should select only id and status', async () => {
+      repository.findOne.mockResolvedValueOnce({
+        id: 'user-id',
+        status: UserStatus.Active,
+      } as User);
+
+      await expect(service.findStatusById('user-id')).resolves.toEqual({
+        id: 'user-id',
+        status: UserStatus.Active,
+      });
+      expect(repository.findOne).toHaveBeenCalledWith({
+        select: { id: true, status: true },
+        where: { id: 'user-id' },
+      });
+    });
+
+    it('should return null when the user does not exist', async () => {
+      repository.findOne.mockResolvedValueOnce(null);
+
+      await expect(service.findStatusById('user-id')).resolves.toBeNull();
+    });
+  });
+
+  describe('findById', () => {
+    it('should select id, email and status', async () => {
+      const stored = {
+        id: 'user-id',
+        email,
+        status: UserStatus.Active,
+      } as User;
+      repository.findOne.mockResolvedValueOnce(stored);
+
+      await expect(service.findById('user-id')).resolves.toBe(stored);
+      expect(repository.findOne).toHaveBeenCalledWith({
+        select: { id: true, email: true, status: true },
+        where: { id: 'user-id' },
+      });
+    });
+
+    it('should return null when the user does not exist', async () => {
+      repository.findOne.mockResolvedValueOnce(null);
+
+      await expect(service.findById('user-id')).resolves.toBeNull();
+    });
+  });
+
+  describe('lockById', () => {
+    it('should read id and status with a pessimistic write lock', async () => {
+      repository.findOne.mockResolvedValueOnce({
+        id: 'user-id',
+        status: UserStatus.Active,
+      } as User);
+
+      await expect(service.lockById('user-id')).resolves.toEqual({
+        id: 'user-id',
+        status: UserStatus.Active,
+      });
+      expect(repository.findOne).toHaveBeenCalledWith({
+        select: { id: true, status: true },
+        where: { id: 'user-id' },
+        lock: { mode: 'pessimistic_write' },
+      });
+    });
+
+    it('should return null when the user does not exist', async () => {
+      repository.findOne.mockResolvedValueOnce(null);
+
+      await expect(service.lockById('user-id')).resolves.toBeNull();
     });
   });
 

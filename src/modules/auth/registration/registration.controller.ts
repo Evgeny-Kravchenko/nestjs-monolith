@@ -37,6 +37,7 @@ import { RegistrationService } from './registration.service';
 @ApiTags('registration')
 @Controller('auth/register')
 @UseGuards(RegistrationThrottlerGuard)
+@SkipThrottle({ login: true, refresh: true })
 export class RegistrationController {
   constructor(private readonly registrationService: RegistrationService) {}
 

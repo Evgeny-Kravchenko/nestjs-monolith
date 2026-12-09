@@ -41,6 +41,29 @@ export interface Config {
   REGISTRATION_THROTTLE_LIMIT?: number;
 
   /**
+   * Authentication options
+   */
+  JWT_ACCESS_SECRET: string;
+  JWT_REFRESH_SECRET: string;
+  JWT_ISSUER: string;
+  JWT_AUDIENCE: string;
+  LOGIN_CHALLENGE_HMAC_KEY: string;
+  LOG_PSEUDONYM_KEY: string;
+  LOGIN_EMAIL_CONFIRMATION_ENABLED?: boolean;
+  LOGIN_EMAIL_CONFIRMATION_METHOD?: 'otp' | 'magic_link';
+  LOGIN_MAGIC_LINK_BASE_URL?: string;
+  AUTH_COOKIE_SAMESITE?: 'strict' | 'none';
+  LOGIN_THROTTLE_TTL?: number;
+  LOGIN_THROTTLE_LIMIT?: number;
+  REFRESH_THROTTLE_TTL?: number;
+  REFRESH_THROTTLE_LIMIT?: number;
+
+  /**
+   * CORS options
+   */
+  CORS_TRUSTED_ORIGINS?: string;
+
+  /**
    * Mail (SMTP) options
    */
   SMTP_HOST: string;

@@ -1,7 +1,4 @@
 import { createHmac, randomInt, timingSafeEqual } from 'node:crypto';
-import { Test } from '@nestjs/testing';
-
-import { ConfigService } from '@/core/config/config.service';
 
 import { SecretHasher } from './secret-hasher';
 
@@ -24,21 +21,8 @@ describe('SecretHasher', () => {
 
   let hasher: SecretHasher;
 
-  beforeEach(async () => {
-    const moduleRef = await Test.createTestingModule({
-      providers: [
-        SecretHasher,
-        {
-          provide: ConfigService,
-          useValue: {
-            get: (name: string) =>
-              name === 'REGISTRATION_SECRET_KEY' ? key : undefined,
-          },
-        },
-      ],
-    }).compile();
-
-    hasher = moduleRef.get(SecretHasher);
+  beforeEach(() => {
+    hasher = new SecretHasher(key);
   });
 
   afterEach(() => {
@@ -103,6 +87,19 @@ describe('SecretHasher', () => {
 
       expect(digest).toMatch(/^[0-9a-f]{64}$/);
       expect(digest).toBe(hmacHex(token));
+    });
+  });
+
+  describe('keys', () => {
+    it('should produce different digests for the same input under different keys', () => {
+      const other = new SecretHasher('another-secret-key-of-32-plus-chars!');
+
+      expect(hasher.digestToken('same-token')).not.toBe(
+        other.digestToken('same-token'),
+      );
+      expect(hasher.digestCode(attemptId, '000042')).not.toBe(
+        other.digestCode(attemptId, '000042'),
+      );
     });
   });
 

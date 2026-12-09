@@ -5,17 +5,11 @@ import {
   timingSafeEqual,
 } from 'node:crypto';
 
-import { Injectable } from '@nestjs/common';
+// One instance per key: registration and login digests must never share a key
+export const LOGIN_SECRET_HASHER = Symbol('LOGIN_SECRET_HASHER');
 
-import { ConfigService } from '@/core/config/config.service';
-
-@Injectable()
 export class SecretHasher {
-  private readonly key: string;
-
-  constructor(config: ConfigService) {
-    this.key = config.get('REGISTRATION_SECRET_KEY');
-  }
+  constructor(private readonly key: string) {}
 
   generateCode(): string {
     return String(randomInt(0, 1_000_000)).padStart(6, '0');
