@@ -6,6 +6,10 @@ const requiredTestDefaults: Record<string, string> = {
   SMTP_HOST: 'localhost',
   SMTP_PORT: '1025',
   MAIL_FROM: 'no-reply@example.test',
+  JWT_ACCESS_SECRET: 'test-jwt-access-secret-test-jwt-access-0000',
+  JWT_REFRESH_SECRET: 'test-jwt-refresh-secret-test-jwt-refresh-0000',
+  JWT_ISSUER: 'nestjs-monolith-test',
+  JWT_AUDIENCE: 'nestjs-monolith-web-test',
 };
 
 for (const [key, value] of Object.entries(requiredTestDefaults)) {

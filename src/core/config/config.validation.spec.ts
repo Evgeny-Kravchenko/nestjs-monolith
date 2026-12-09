@@ -15,7 +15,13 @@ describe('configValidationSchema', () => {
     SMTP_HOST: 'localhost',
     SMTP_PORT: '1025',
     MAIL_FROM: 'no-reply@localhost',
+    JWT_ACCESS_SECRET: 'a'.repeat(32),
+    JWT_REFRESH_SECRET: 'r'.repeat(32),
+    JWT_ISSUER: 'nestjs-monolith',
+    JWT_AUDIENCE: 'nestjs-monolith-web',
   };
+
+  const authSecretKeys = ['JWT_ACCESS_SECRET', 'JWT_REFRESH_SECRET'];
 
   const defaultTrustedOrigins =
     'http://localhost:4200,http://localhost:5174,http://localhost:8080';
@@ -108,6 +114,78 @@ describe('configValidationSchema', () => {
       expect(error?.message).toBe(`"${key}" is required`);
     },
   );
+
+  describe('authentication options', () => {
+    it('should apply defaults for optional authentication keys', () => {
+      expect(validValue(minimalEnv)).toMatchObject({
+        AUTH_COOKIE_SAMESITE: 'strict',
+      });
+    });
+
+    it.each([...authSecretKeys, 'JWT_ISSUER', 'JWT_AUDIENCE'])(
+      'should fail when %s is missing',
+      (key: string) => {
+        const { error } = validate(without(key));
+
+        expect(error?.message).toBe(`"${key}" is required`);
+      },
+    );
+
+    it.each([...authSecretKeys, 'JWT_ISSUER', 'JWT_AUDIENCE'])(
+      'should fail when %s is empty',
+      (key: string) => {
+        const { error } = validate({ ...minimalEnv, [key]: '' });
+
+        expect(error?.message).toContain(key);
+      },
+    );
+
+    it.each(['JWT_ISSUER', 'JWT_AUDIENCE'])(
+      'should fail when %s is only whitespace',
+      (key: string) => {
+        const { error } = validate({ ...minimalEnv, [key]: '   ' });
+
+        expect(error?.message).toContain(key);
+      },
+    );
+
+    it.each(authSecretKeys)(
+      'should reject %s shorter than 32 characters',
+      (key: string) => {
+        const { error } = validate({ ...minimalEnv, [key]: 'x'.repeat(31) });
+
+        expect(error?.message).toContain(key);
+      },
+    );
+
+    it('should reject a refresh secret equal to the access secret', () => {
+      const shared = 's'.repeat(32);
+      const { error } = validate({
+        ...minimalEnv,
+        JWT_ACCESS_SECRET: shared,
+        JWT_REFRESH_SECRET: shared,
+      });
+
+      expect(error?.message).toContain('JWT_ACCESS_SECRET');
+      expect(error?.message).toContain('JWT_REFRESH_SECRET');
+      expect(error?.message).not.toContain(shared);
+    });
+
+    it('should accept none as the auth cookie SameSite value', () => {
+      const value = validValue({ ...minimalEnv, AUTH_COOKIE_SAMESITE: 'none' });
+
+      expect(value.AUTH_COOKIE_SAMESITE).toBe('none');
+    });
+
+    it('should reject lax as the auth cookie SameSite value', () => {
+      const { error } = validate({
+        ...minimalEnv,
+        AUTH_COOKIE_SAMESITE: 'lax',
+      });
+
+      expect(error?.message).toContain('AUTH_COOKIE_SAMESITE');
+    });
+  });
 
   describe('CORS options', () => {
     it('should default the trusted origins to the local frontends in development', () => {

@@ -67,8 +67,18 @@ off, because already-issued verification codes and links must stay confirmable a
 | `SMTP_USER` / `SMTP_PASSWORD` | - | SMTP credentials; may be empty for Mailpit |
 | `MAIL_FROM` | - | Sender address of verification emails |
 
-## CORS Options
+## Authentication and CORS Options
+
+Used by the access and refresh tokens, the auth cookies and cross-origin requests.
+Keys without a default are required: the app does not boot without them. `JWT_ACCESS_SECRET` and
+`JWT_REFRESH_SECRET` must be at least 32 characters and differ from each other and from
+`REGISTRATION_SECRET_KEY`.
 
 | Key | Default | Purpose |
 | --- | --- | --- |
+| `JWT_ACCESS_SECRET` | - | HS256 key for access tokens (15 minutes). Rotating a JWT key signs out everyone holding that token type: every access token stops working at once |
+| `JWT_REFRESH_SECRET` | - | HS256 key for refresh tokens (30 days). Rotating a JWT key signs out everyone holding that token type: the only way to cut off every refresh token before it expires |
+| `JWT_ISSUER` | - | `iss` claim written into and required from every token |
+| `JWT_AUDIENCE` | - | `aud` claim written into and required from every token |
+| `AUTH_COOKIE_SAMESITE` | `strict` | `SameSite` of the auth cookies: `strict`, or `none` for a frontend on another site. Cookies are always `HttpOnly` and `Secure` |
 | `CORS_TRUSTED_ORIGINS` | development: `http://localhost:4200,http://localhost:5174,http://localhost:8080`; production: none (required) | Comma-separated exact origins (`http(s)://host[:port]`, no `*`, no path) allowed to call the API with cookies. Cross-origin POSTs from them must also send `X-CSRF-Protection: 1` |

@@ -41,6 +41,15 @@ export interface Config {
   REGISTRATION_THROTTLE_LIMIT?: number;
 
   /**
+   * Authentication options
+   */
+  JWT_ACCESS_SECRET: string;
+  JWT_REFRESH_SECRET: string;
+  JWT_ISSUER: string;
+  JWT_AUDIENCE: string;
+  AUTH_COOKIE_SAMESITE?: 'strict' | 'none';
+
+  /**
    * CORS options
    */
   CORS_TRUSTED_ORIGINS?: string;

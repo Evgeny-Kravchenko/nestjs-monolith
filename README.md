@@ -40,7 +40,7 @@ Guest registration (no session; registration never issues tokens):
 | `POST` | `/auth/register/confirm` | `200` account activated; body is `attemptId` + `code`, or `token` from the emailed link |
 | `POST` | `/auth/register/resend` | `202` new verification email for a pending account (at most once per 60 s) |
 
-Cross-origin frontends: a `POST` whose `Origin` header differs from the API host must come from an origin listed in `CORS_TRUSTED_ORIGINS` and carry `X-CSRF-Protection: 1`, otherwise it gets `403 csrf_rejected`; requests without `Origin` (curl, server-to-server) are not checked.
+Cross-origin frontends: a `POST` whose `Origin` header differs from the API host must come from an origin listed in `CORS_TRUSTED_ORIGINS` and carry `X-CSRF-Protection: 1`, otherwise it gets `403 csrf_rejected`; requests without `Origin` (curl, server-to-server) are not checked. A frontend on another site also needs `AUTH_COOKIE_SAMESITE=none`.
 
 With `NODE_ENV=development` the OpenAPI UI is served at `/docs` (JSON at `/docs-json`); it is not served in other environments.
 
@@ -53,7 +53,9 @@ Keys are validated on startup; see `.env.example` for a working set. Registratio
 
 `REGISTRATION_SECRET_KEY`, `SMTP_HOST`, `SMTP_PORT` and `MAIL_FROM` have no default and are required even when verification is off.
 
-`CORS_TRUSTED_ORIGINS` (defaults and meaning in [src/core/config/README.MD](src/core/config/README.MD#cors-options)) is required when `NODE_ENV=production`.
+Authentication keys (defaults and meaning in [src/core/config/README.MD](src/core/config/README.MD#authentication-and-cors-options)): four have no default and the app does not boot without them: `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `JWT_ISSUER`, `JWT_AUDIENCE`. The two secrets must be at least 32 characters and differ from each other and from `REGISTRATION_SECRET_KEY`. `CORS_TRUSTED_ORIGINS` is also required when `NODE_ENV=production`.
+
+- `AUTH_COOKIE_SAMESITE`, `CORS_TRUSTED_ORIGINS`
 
 ## Docker
 

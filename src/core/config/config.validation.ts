@@ -5,6 +5,12 @@ import { Config } from './config.types';
 const DEVELOPMENT_TRUSTED_ORIGINS =
   'http://localhost:4200,http://localhost:5174,http://localhost:8080';
 
+const DISTINCT_SECRET_KEYS = [
+  'JWT_ACCESS_SECRET',
+  'JWT_REFRESH_SECRET',
+  'REGISTRATION_SECRET_KEY',
+] as const;
+
 const isExactOrigin = (entry: string): boolean => {
   try {
     const url = new URL(entry);
@@ -20,6 +26,18 @@ const isExactOrigin = (entry: string): boolean => {
 const validateTrustedOrigins = (value: string): string => {
   if (!value.split(',').every((entry) => isExactOrigin(entry.trim()))) {
     throw new Error('it must be a comma-separated list of http(s) origins');
+  }
+  return value;
+};
+
+// Error names the keys only: the values are secrets and the message reaches the boot log
+const validateDistinctSecrets = (value: Config): Config => {
+  for (const [i, first] of DISTINCT_SECRET_KEYS.entries()) {
+    for (const second of DISTINCT_SECRET_KEYS.slice(i + 1)) {
+      if (value[first] === value[second]) {
+        throw new Error(`${first} and ${second} must be different`);
+      }
+    }
   }
   return value;
 };
@@ -73,6 +91,18 @@ export const configValidationSchema = Joi.object<Config>({
   REGISTRATION_THROTTLE_LIMIT: Joi.number().optional().default(5),
 
   /**
+   * Authentication options
+   */
+  JWT_ACCESS_SECRET: Joi.string().min(32).required(),
+  JWT_REFRESH_SECRET: Joi.string().min(32).required(),
+  JWT_ISSUER: Joi.string().trim().min(1).required(),
+  JWT_AUDIENCE: Joi.string().trim().min(1).required(),
+  AUTH_COOKIE_SAMESITE: Joi.string()
+    .valid('strict', 'none')
+    .optional()
+    .default('strict'),
+
+  /**
    * CORS options
    */
   CORS_TRUSTED_ORIGINS: Joi.string()
@@ -93,4 +123,4 @@ export const configValidationSchema = Joi.object<Config>({
   SMTP_USER: Joi.string().allow('').optional(),
   SMTP_PASSWORD: Joi.string().allow('').optional(),
   MAIL_FROM: Joi.string().required(),
-});
+}).custom(validateDistinctSecrets);
