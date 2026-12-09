@@ -66,3 +66,9 @@ off, because already-issued verification codes and links must stay confirmable a
 | `SMTP_SECURE` | `false` | Use implicit TLS (typically port 465) |
 | `SMTP_USER` / `SMTP_PASSWORD` | - | SMTP credentials; may be empty for Mailpit |
 | `MAIL_FROM` | - | Sender address of verification emails |
+
+## CORS Options
+
+| Key | Default | Purpose |
+| --- | --- | --- |
+| `CORS_TRUSTED_ORIGINS` | development: `http://localhost:4200,http://localhost:5174,http://localhost:8080`; production: none (required) | Comma-separated exact origins (`http(s)://host[:port]`, no `*`, no path) allowed to call the API with cookies. Cross-origin POSTs from them must also send `X-CSRF-Protection: 1` |

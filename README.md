@@ -40,6 +40,8 @@ Guest registration (no session; registration never issues tokens):
 | `POST` | `/auth/register/confirm` | `200` account activated; body is `attemptId` + `code`, or `token` from the emailed link |
 | `POST` | `/auth/register/resend` | `202` new verification email for a pending account (at most once per 60 s) |
 
+Cross-origin frontends: a `POST` whose `Origin` header differs from the API host must come from an origin listed in `CORS_TRUSTED_ORIGINS` and carry `X-CSRF-Protection: 1`, otherwise it gets `403 csrf_rejected`; requests without `Origin` (curl, server-to-server) are not checked.
+
 With `NODE_ENV=development` the OpenAPI UI is served at `/docs` (JSON at `/docs-json`); it is not served in other environments.
 
 ## Configuration
@@ -50,6 +52,8 @@ Keys are validated on startup; see `.env.example` for a working set. Registratio
 - `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM`
 
 `REGISTRATION_SECRET_KEY`, `SMTP_HOST`, `SMTP_PORT` and `MAIL_FROM` have no default and are required even when verification is off.
+
+`CORS_TRUSTED_ORIGINS` (defaults and meaning in [src/core/config/README.MD](src/core/config/README.MD#cors-options)) is required when `NODE_ENV=production`.
 
 ## Docker
 

@@ -15,6 +15,7 @@ import { AppModule } from '@/core/app/app.module';
 import { CLOCK } from '@/core/clock/clock';
 import { ConfigService } from '@/core/config/config.service';
 import { Config } from '@/core/config/config.types';
+import { configureHttp } from '@/core/http/configure-http';
 import { MailService } from '@/core/mail/mail.service';
 
 import { FixedClock } from './fixed-clock';
@@ -104,6 +105,7 @@ export async function createTestApp(
     { logger },
   );
   app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
+  await configureHttp(app, app.get(ConfigService));
 
   await app.init();
   await app.getHttpAdapter().getInstance().ready();

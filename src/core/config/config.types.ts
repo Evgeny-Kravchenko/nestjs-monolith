@@ -41,6 +41,11 @@ export interface Config {
   REGISTRATION_THROTTLE_LIMIT?: number;
 
   /**
+   * CORS options
+   */
+  CORS_TRUSTED_ORIGINS?: string;
+
+  /**
    * Mail (SMTP) options
    */
   SMTP_HOST: string;

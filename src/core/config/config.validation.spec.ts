@@ -17,6 +17,9 @@ describe('configValidationSchema', () => {
     MAIL_FROM: 'no-reply@localhost',
   };
 
+  const defaultTrustedOrigins =
+    'http://localhost:4200,http://localhost:5174,http://localhost:8080';
+
   const validate = (env: Record<string, string>) =>
     configValidationSchema.validate(env);
 
@@ -105,4 +108,45 @@ describe('configValidationSchema', () => {
       expect(error?.message).toBe(`"${key}" is required`);
     },
   );
+
+  describe('CORS options', () => {
+    it('should default the trusted origins to the local frontends in development', () => {
+      expect(validValue(minimalEnv).CORS_TRUSTED_ORIGINS).toBe(
+        defaultTrustedOrigins,
+      );
+    });
+
+    it('should require trusted origins in production', () => {
+      const { error } = validate({ ...minimalEnv, NODE_ENV: 'production' });
+
+      expect(error?.message).toBe('"CORS_TRUSTED_ORIGINS" is required');
+    });
+
+    it('should accept explicit trusted origins in production', () => {
+      const origins = 'https://app.example.com,https://admin.example.com:8443';
+      const value = validValue({
+        ...minimalEnv,
+        NODE_ENV: 'production',
+        CORS_TRUSTED_ORIGINS: origins,
+      });
+
+      expect(value.CORS_TRUSTED_ORIGINS).toBe(origins);
+    });
+
+    it.each([
+      '*',
+      'http://localhost:4200,*',
+      'http://localhost:4200/',
+      'http://localhost:4200/app',
+      'localhost:4200',
+      'ftp://localhost:4200',
+    ])('should reject %s as trusted origins', (origins: string) => {
+      const { error } = validate({
+        ...minimalEnv,
+        CORS_TRUSTED_ORIGINS: origins,
+      });
+
+      expect(error?.message).toContain('CORS_TRUSTED_ORIGINS');
+    });
+  });
 });

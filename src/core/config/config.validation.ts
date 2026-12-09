@@ -2,6 +2,28 @@ import Joi from 'joi';
 
 import { Config } from './config.types';
 
+const DEVELOPMENT_TRUSTED_ORIGINS =
+  'http://localhost:4200,http://localhost:5174,http://localhost:8080';
+
+const isExactOrigin = (entry: string): boolean => {
+  try {
+    const url = new URL(entry);
+    return (
+      (url.protocol === 'http:' || url.protocol === 'https:') &&
+      url.origin === entry
+    );
+  } catch {
+    return false;
+  }
+};
+
+const validateTrustedOrigins = (value: string): string => {
+  if (!value.split(',').every((entry) => isExactOrigin(entry.trim()))) {
+    throw new Error('it must be a comma-separated list of http(s) origins');
+  }
+  return value;
+};
+
 export const configValidationSchema = Joi.object<Config>({
   PORT: Joi.number().port().required(),
   NODE_ENV: Joi.string().valid('development', 'production').required(),
@@ -49,6 +71,17 @@ export const configValidationSchema = Joi.object<Config>({
     .default('http://localhost:4200/register/confirm'),
   REGISTRATION_THROTTLE_TTL: Joi.number().optional().default(60000),
   REGISTRATION_THROTTLE_LIMIT: Joi.number().optional().default(5),
+
+  /**
+   * CORS options
+   */
+  CORS_TRUSTED_ORIGINS: Joi.string()
+    .custom(validateTrustedOrigins)
+    .when('NODE_ENV', {
+      is: 'production',
+      then: Joi.required(),
+      otherwise: Joi.optional().default(DEVELOPMENT_TRUSTED_ORIGINS),
+    }),
 
   /**
    * Mail (SMTP) options
