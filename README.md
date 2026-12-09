@@ -40,18 +40,24 @@ Guest registration (no session; registration never issues tokens):
 | `POST` | `/auth/register/confirm` | `200` account activated; body is `attemptId` + `code`, or `token` from the emailed link |
 | `POST` | `/auth/register/resend` | `202` new verification email for a pending account (at most once per 60 s) |
 
-Sign-in (tokens travel only in cookies; no response body ever carries a token):
+Sign-in and session (tokens travel only in cookies; no response body ever carries a token):
 
 | Method | Path | Result |
 |--------|------|--------|
 | `POST` | `/auth/login` | `204` signed in, both cookies set (email confirmation off), or `202` with `attemptId` and a code or link emailed (confirmation on). `401 invalid_credentials` is identical for unknown email, wrong password and any non-active account |
 | `POST` | `/auth/login/confirm` | `204` signed in, both cookies set; body is `attemptId` + `code`, or `token` from the emailed link. Five wrong codes exhaust the attempt (`429`) |
 | `POST` | `/auth/login/resend` | `202` new code or link for an open attempt (at most once per 60 s); the previous secret stops working |
+| `POST` | `/auth/refresh` | `204` new token pair from the `refresh_token` cookie only |
+| `POST` | `/auth/logout` | `204` both cookies expired in this client; needs no valid token |
 | `GET` | `/users/me` | `200` the signed-in user (access cookie required) |
+
+Cookie flow: `access_token` (15 minutes, `Path=/`) and `refresh_token` (30 days, `Path=/auth/refresh`), both `HttpOnly`, `Secure` and `SameSite=Strict` by default, with no `Domain`. A browser client sends requests with credentials and calls `/auth/refresh` when a protected route answers `401`. Because `Secure` is always set, use `https`, or `localhost`, where browsers accept secure cookies over plain http.
+
+Refresh is stateless: nothing is stored per session, so a used or copied refresh token stays valid until it expires, and sign-out clears only this client's cookies. To cut a user off, block the account (every check loads the user's status) or rotate `JWT_REFRESH_SECRET`, which signs out everyone.
 
 Cross-origin frontends: a `POST` whose `Origin` header differs from the API host must come from an origin listed in `CORS_TRUSTED_ORIGINS` and carry `X-CSRF-Protection: 1`, otherwise it gets `403 csrf_rejected`; requests without `Origin` (curl, server-to-server) are not checked. A frontend on another site also needs `AUTH_COOKIE_SAMESITE=none`.
 
-Rate limits: 30 sign-ins per client IP per minute, and 5 failed sign-ins per (email, IP) per 15 minutes. A `429` for a waiting period carries a `Retry-After` header and `retryAfterSeconds`. The counters live in process memory: they are per instance and reset on restart, so behind several instances the effective limit multiplies.
+Rate limits: 30 sign-ins and 30 refreshes per client IP per minute, and 5 failed sign-ins per (email, IP) per 15 minutes. A `429` for a waiting period carries a `Retry-After` header and `retryAfterSeconds`. The counters live in process memory: they are per instance and reset on restart, so behind several instances the effective limit multiplies.
 
 With `NODE_ENV=development` the OpenAPI UI is served at `/docs` (JSON at `/docs-json`); it is not served in other environments.
 
@@ -66,7 +72,7 @@ Keys are validated on startup; see `.env.example` for a working set. Registratio
 
 Authentication keys (defaults and meaning in [src/core/config/README.MD](src/core/config/README.MD#authentication-and-cors-options)): six have no default and the app does not boot without them: `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `JWT_ISSUER`, `JWT_AUDIENCE`, `LOGIN_CHALLENGE_HMAC_KEY`, `LOG_PSEUDONYM_KEY`. The four secrets must be at least 32 characters and differ from each other and from `REGISTRATION_SECRET_KEY`. `CORS_TRUSTED_ORIGINS` is also required when `NODE_ENV=production`.
 
-- `LOGIN_EMAIL_CONFIRMATION_ENABLED`, `LOGIN_EMAIL_CONFIRMATION_METHOD`, `LOGIN_MAGIC_LINK_BASE_URL`, `AUTH_COOKIE_SAMESITE`, `LOGIN_THROTTLE_TTL`, `LOGIN_THROTTLE_LIMIT`, `CORS_TRUSTED_ORIGINS`
+- `LOGIN_EMAIL_CONFIRMATION_ENABLED`, `LOGIN_EMAIL_CONFIRMATION_METHOD`, `LOGIN_MAGIC_LINK_BASE_URL`, `AUTH_COOKIE_SAMESITE`, `LOGIN_THROTTLE_TTL`, `LOGIN_THROTTLE_LIMIT`, `REFRESH_THROTTLE_TTL`, `REFRESH_THROTTLE_LIMIT`, `CORS_TRUSTED_ORIGINS`
 
 ## Docker
 

@@ -116,6 +116,8 @@ export const configValidationSchema = Joi.object<Config>({
     .default('strict'),
   LOGIN_THROTTLE_TTL: Joi.number().optional().default(60000),
   LOGIN_THROTTLE_LIMIT: Joi.number().optional().default(30),
+  REFRESH_THROTTLE_TTL: Joi.number().optional().default(60000),
+  REFRESH_THROTTLE_LIMIT: Joi.number().optional().default(30),
 
   /**
    * CORS options

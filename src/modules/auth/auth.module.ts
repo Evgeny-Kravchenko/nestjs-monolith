@@ -15,6 +15,8 @@ import { RegistrationChallenge } from './registration/entities/registration-chal
 import { RegistrationController } from './registration/registration.controller';
 import { RegistrationService } from './registration/registration.service';
 import { LOGIN_SECRET_HASHER, SecretHasher } from './crypto/secret-hasher';
+import { SessionController } from './session/session.controller';
+import { SessionService } from './session/session.service';
 import { AuthTokensModule } from './tokens/auth-tokens.module';
 
 @Module({
@@ -24,11 +26,12 @@ import { AuthTokensModule } from './tokens/auth-tokens.module';
     UsersModule,
     AuthTokensModule,
   ],
-  controllers: [RegistrationController, LoginController],
+  controllers: [RegistrationController, LoginController, SessionController],
   providers: [
     RegistrationService,
     LoginService,
     LoginFailureLimiter,
+    SessionService,
     PasswordHasher,
     EmailPseudonymizer,
     {

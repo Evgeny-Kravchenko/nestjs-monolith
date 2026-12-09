@@ -20,5 +20,10 @@ export function throttlerOptions(config: ConfigService): ThrottlerOptions[] {
       ttl: Number(config.get('LOGIN_THROTTLE_TTL')),
       limit: Number(config.get('LOGIN_THROTTLE_LIMIT')),
     },
+    {
+      name: 'refresh',
+      ttl: Number(config.get('REFRESH_THROTTLE_TTL')),
+      limit: Number(config.get('REFRESH_THROTTLE_LIMIT')),
+    },
   ];
 }

@@ -69,8 +69,8 @@ off, because already-issued verification codes and links must stay confirmable a
 
 ## Authentication and CORS Options
 
-Used by sign-in (`POST /auth/login`, `/auth/login/confirm`, `/auth/login/resend`), the auth
-cookies and cross-origin requests.
+Used by sign-in (`POST /auth/login`, `/auth/login/confirm`, `/auth/login/resend`), session
+(`POST /auth/refresh`, `/auth/logout`) and the access check on protected routes (`GET /users/me`).
 Keys without a default are required: the app does not boot without them. The four keys
 `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `LOGIN_CHALLENGE_HMAC_KEY` and `LOG_PSEUDONYM_KEY` must
 be at least 32 characters and differ from each other and from `REGISTRATION_SECRET_KEY`.
@@ -89,4 +89,6 @@ be at least 32 characters and differ from each other and from `REGISTRATION_SECR
 | `AUTH_COOKIE_SAMESITE` | `strict` | `SameSite` of the auth cookies: `strict`, or `none` for a frontend on another site. Cookies are always `HttpOnly` and `Secure` |
 | `LOGIN_THROTTLE_TTL` | `60000` | Sign-in rate-limit window, in milliseconds |
 | `LOGIN_THROTTLE_LIMIT` | `30` | Sign-in requests allowed per client IP per window |
+| `REFRESH_THROTTLE_TTL` | `60000` | Token refresh rate-limit window, in milliseconds |
+| `REFRESH_THROTTLE_LIMIT` | `30` | Token refresh requests allowed per client IP per window |
 | `CORS_TRUSTED_ORIGINS` | development: `http://localhost:4200,http://localhost:5174,http://localhost:8080`; production: none (required) | Comma-separated exact origins (`http(s)://host[:port]`, no `*`, no path) allowed to call the API with cookies. Cross-origin POSTs from them must also send `X-CSRF-Protection: 1` |

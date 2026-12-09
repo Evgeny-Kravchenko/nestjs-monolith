@@ -812,6 +812,7 @@ describe('Login (e2e)', () => {
         env: {
           LOGIN_EMAIL_CONFIRMATION_ENABLED: 'false',
           LOGIN_THROTTLE_LIMIT: '3',
+          REFRESH_THROTTLE_LIMIT: '3',
           REGISTRATION_THROTTLE_LIMIT: '2',
           THROTTLE_GLOBAL_LIMIT: '1000',
         },
@@ -1029,6 +1030,20 @@ describe('Login (e2e)', () => {
         expect(failedAfter - failedBefore).toBe(3);
       });
 
+      it('should answer the fourth refresh from one client with 429', async () => {
+        const remoteAddress = '198.51.100.31';
+
+        const statuses: number[] = [];
+        for (let request = 0; request < 4; request++) {
+          statuses.push(
+            (await post(limited, '/auth/refresh', {}, { remoteAddress }))
+              .statusCode,
+          );
+        }
+
+        expect(statuses).toEqual([401, 401, 401, 429]);
+      });
+
       it('should leave the registration limit and its 429 body unchanged', async () => {
         const remoteAddress = '198.51.100.32';
 
@@ -1076,6 +1091,64 @@ describe('Login (e2e)', () => {
         ).toBe(400);
       });
 
+      it('should log every session event', async () => {
+        const remoteAddress = '198.51.100.40';
+        const user = await newUser(limited, 'audit-session');
+
+        const signedIn = await post(
+          limited,
+          '/auth/login',
+          { email: user.email, password: PASSWORD },
+          { remoteAddress },
+        );
+        expect(signedIn.statusCode).toBe(204);
+        rememberCookies(signedIn);
+        const refreshToken = parseSetCookies(signedIn).get('refresh_token')!;
+
+        const refreshed = await post(
+          limited,
+          '/auth/refresh',
+          {},
+          {
+            remoteAddress,
+            cookie: cookieHeader({ refresh_token: refreshToken.value }),
+          },
+        );
+        expect(refreshed.statusCode).toBe(204);
+        rememberCookies(refreshed);
+
+        expect(
+          (
+            await post(
+              limited,
+              '/auth/refresh',
+              {},
+              {
+                remoteAddress,
+                cookie: cookieHeader({ refresh_token: 'garbage' }),
+              },
+            )
+          ).statusCode,
+        ).toBe(401);
+        expect(
+          (await limited.app.inject({ method: 'GET', url: '/users/me' }))
+            .statusCode,
+        ).toBe(401);
+        expect(
+          (await post(limited, '/auth/logout', {}, { remoteAddress }))
+            .statusCode,
+        ).toBe(204);
+        expect(
+          (
+            await limited.app.inject({
+              method: 'POST',
+              url: '/auth/logout',
+              headers: { origin: 'https://evil.example' },
+            })
+          ).statusCode,
+        ).toBe(403);
+      });
+
       it.each([
         'login.success',
         'login.failed',
@@ -1088,11 +1161,16 @@ describe('Login (e2e)', () => {
         'challenge.exhausted',
         'challenge.user_inactive',
         'challenge.mail_failed',
+        'refresh.success',
+        'refresh.failed',
+        'logout',
+        'access.rejected',
+        'csrf.rejected',
       ])('should have logged %s', (event) => {
         expect(loggedLines()).toContain(`"event":"${event}"`);
       });
 
-      it.each(['ip', 'email_ip'])(
+      it.each(['ip', 'email_ip', 'refresh'])(
         'should have logged rate_limit.hit for the %s limiter',
         (limiter) => {
           expect(loggedLines()).toContain(`"limiter":"${limiter}"`);

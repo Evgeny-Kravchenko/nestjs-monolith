@@ -131,6 +131,8 @@ describe('configValidationSchema', () => {
         AUTH_COOKIE_SAMESITE: 'strict',
         LOGIN_THROTTLE_TTL: 60000,
         LOGIN_THROTTLE_LIMIT: 30,
+        REFRESH_THROTTLE_TTL: 60000,
+        REFRESH_THROTTLE_LIMIT: 30,
       });
     });
 

@@ -55,6 +55,8 @@ export interface Config {
   AUTH_COOKIE_SAMESITE?: 'strict' | 'none';
   LOGIN_THROTTLE_TTL?: number;
   LOGIN_THROTTLE_LIMIT?: number;
+  REFRESH_THROTTLE_TTL?: number;
+  REFRESH_THROTTLE_LIMIT?: number;
 
   /**
    * CORS options
