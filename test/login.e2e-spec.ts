@@ -6,6 +6,7 @@ import { LoginChallenge } from '@/modules/auth/login/entities/login-challenge.en
 import { UserStatus } from '@/modules/users/user-status.enum';
 
 import {
+  cookieHeader,
   createTestApp,
   createUser,
   expectNoSecretsLogged,
@@ -287,7 +288,7 @@ describe('Login (e2e)', () => {
       expect(stored.secretHash).not.toContain(code);
     });
 
-    it('should sign in with the emailed code (204 + cookies)', async () => {
+    it('should sign in with the emailed code (204 + cookies) and reach /users/me', async () => {
       const user = await newUser('otp-confirm');
       const { attemptId, code } = await openAttempt(user.email);
 
@@ -304,6 +305,18 @@ describe('Login (e2e)', () => {
       expect(await row(attemptId)).toMatchObject({
         consumedReason: 'confirmed',
       });
+
+      const me = await testApp.app.inject({
+        method: 'GET',
+        url: '/users/me',
+        headers: {
+          cookie: cookieHeader({
+            access_token: cookies.get('access_token')!.value,
+          }),
+        },
+      });
+      expect(me.statusCode).toBe(200);
+      expect(me.json()).toMatchObject({ id: user.id, status: 'active' });
 
       const reuse = await confirm(attemptId, code);
       expect(reuse.statusCode).toBe(400);

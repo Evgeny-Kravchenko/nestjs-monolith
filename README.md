@@ -47,6 +47,7 @@ Sign-in (tokens travel only in cookies; no response body ever carries a token):
 | `POST` | `/auth/login` | `204` signed in, both cookies set (email confirmation off), or `202` with `attemptId` and a code or link emailed (confirmation on). `401 invalid_credentials` is identical for unknown email, wrong password and any non-active account |
 | `POST` | `/auth/login/confirm` | `204` signed in, both cookies set; body is `attemptId` + `code`, or `token` from the emailed link. Five wrong codes exhaust the attempt (`429`) |
 | `POST` | `/auth/login/resend` | `202` new code or link for an open attempt (at most once per 60 s); the previous secret stops working |
+| `GET` | `/users/me` | `200` the signed-in user (access cookie required) |
 
 Cross-origin frontends: a `POST` whose `Origin` header differs from the API host must come from an origin listed in `CORS_TRUSTED_ORIGINS` and carry `X-CSRF-Protection: 1`, otherwise it gets `403 csrf_rejected`; requests without `Origin` (curl, server-to-server) are not checked. A frontend on another site also needs `AUTH_COOKIE_SAMESITE=none`.
 
