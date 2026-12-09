@@ -109,6 +109,12 @@ The development stack (`make run-dev`, which uses `.env.development.local`) also
 2. `make run-dev`, then register through `POST /auth/register`.
 3. Open Mailpit (http://localhost:8025) and click the link in the email: the page confirms the account once and shows the result.
 
+The same container serves the sign-in link page, http://localhost:4200/login/confirm, and proxies `POST /auth/login/confirm` to the backend, so the cookies are set for `localhost`:
+
+1. In `.env.development.local` set `LOGIN_EMAIL_CONFIRMATION_ENABLED=true`, `LOGIN_EMAIL_CONFIRMATION_METHOD=magic_link` and `SMTP_HOST=mailpit`; leave `LOGIN_MAGIC_LINK_BASE_URL` at its default.
+2. `make run-dev`, then sign in through `POST /auth/login`.
+3. Click the link in Mailpit: the page reads the token from the URL fragment, removes it from the address bar, signs in once and shows the result. `GET /users/me` in the same browser then answers `200`.
+
 Port 4200 must be free (stop any other dev server using it).
 
 ## Database

@@ -32,5 +32,7 @@ services:
       - ./dev/confirm-page/default.conf.template:/etc/nginx/templates/default.conf.template:ro
       - ./dev/confirm-page/index.html:/usr/share/nginx/html/index.html:ro
       - ./dev/confirm-page/confirm.js:/usr/share/nginx/html/confirm.js:ro
+      - ./dev/confirm-page/login-confirm.html:/usr/share/nginx/html/login-confirm.html:ro
+      - ./dev/confirm-page/login-confirm.js:/usr/share/nginx/html/login-confirm.js:ro
     networks:
       - mnt-network
