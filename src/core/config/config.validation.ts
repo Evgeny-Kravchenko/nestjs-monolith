@@ -8,6 +8,8 @@ const DEVELOPMENT_TRUSTED_ORIGINS =
 const DISTINCT_SECRET_KEYS = [
   'JWT_ACCESS_SECRET',
   'JWT_REFRESH_SECRET',
+  'LOGIN_CHALLENGE_HMAC_KEY',
+  'LOG_PSEUDONYM_KEY',
   'REGISTRATION_SECRET_KEY',
 ] as const;
 
@@ -97,10 +99,23 @@ export const configValidationSchema = Joi.object<Config>({
   JWT_REFRESH_SECRET: Joi.string().min(32).required(),
   JWT_ISSUER: Joi.string().trim().min(1).required(),
   JWT_AUDIENCE: Joi.string().trim().min(1).required(),
+  LOGIN_CHALLENGE_HMAC_KEY: Joi.string().min(32).required(),
+  LOG_PSEUDONYM_KEY: Joi.string().min(32).required(),
+  LOGIN_EMAIL_CONFIRMATION_ENABLED: Joi.boolean().optional().default(false),
+  LOGIN_EMAIL_CONFIRMATION_METHOD: Joi.string()
+    .valid('otp', 'magic_link')
+    .optional()
+    .default('otp'),
+  LOGIN_MAGIC_LINK_BASE_URL: Joi.string()
+    .uri({ scheme: ['http', 'https'] })
+    .optional()
+    .default('http://localhost:4200/login/confirm'),
   AUTH_COOKIE_SAMESITE: Joi.string()
     .valid('strict', 'none')
     .optional()
     .default('strict'),
+  LOGIN_THROTTLE_TTL: Joi.number().optional().default(60000),
+  LOGIN_THROTTLE_LIMIT: Joi.number().optional().default(30),
 
   /**
    * CORS options

@@ -47,7 +47,14 @@ export interface Config {
   JWT_REFRESH_SECRET: string;
   JWT_ISSUER: string;
   JWT_AUDIENCE: string;
+  LOGIN_CHALLENGE_HMAC_KEY: string;
+  LOG_PSEUDONYM_KEY: string;
+  LOGIN_EMAIL_CONFIRMATION_ENABLED?: boolean;
+  LOGIN_EMAIL_CONFIRMATION_METHOD?: 'otp' | 'magic_link';
+  LOGIN_MAGIC_LINK_BASE_URL?: string;
   AUTH_COOKIE_SAMESITE?: 'strict' | 'none';
+  LOGIN_THROTTLE_TTL?: number;
+  LOGIN_THROTTLE_LIMIT?: number;
 
   /**
    * CORS options

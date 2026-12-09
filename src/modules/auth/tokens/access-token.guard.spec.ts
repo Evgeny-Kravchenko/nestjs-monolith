@@ -135,9 +135,12 @@ describe('AccessTokenGuard', () => {
 
   it.each([
     ['missing', null],
-    ...[UserStatus.Pending].map(
-      (status) => [status, { id: userId, status }] as const,
-    ),
+    ...[
+      UserStatus.Pending,
+      UserStatus.Blocked,
+      UserStatus.Deleting,
+      UserStatus.Deleted,
+    ].map((status) => [status, { id: userId, status }] as const),
   ])(
     'should answer the same 401 for a %s user as user_inactive',
     async (_name, user) => {

@@ -5,6 +5,9 @@ import {
   timingSafeEqual,
 } from 'node:crypto';
 
+// One instance per key: registration and login digests must never share a key
+export const LOGIN_SECRET_HASHER = Symbol('LOGIN_SECRET_HASHER');
+
 export class SecretHasher {
   constructor(private readonly key: string) {}
 

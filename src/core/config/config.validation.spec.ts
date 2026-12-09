@@ -17,11 +17,18 @@ describe('configValidationSchema', () => {
     MAIL_FROM: 'no-reply@localhost',
     JWT_ACCESS_SECRET: 'a'.repeat(32),
     JWT_REFRESH_SECRET: 'r'.repeat(32),
+    LOGIN_CHALLENGE_HMAC_KEY: 'c'.repeat(32),
+    LOG_PSEUDONYM_KEY: 'p'.repeat(32),
     JWT_ISSUER: 'nestjs-monolith',
     JWT_AUDIENCE: 'nestjs-monolith-web',
   };
 
-  const authSecretKeys = ['JWT_ACCESS_SECRET', 'JWT_REFRESH_SECRET'];
+  const authSecretKeys = [
+    'JWT_ACCESS_SECRET',
+    'JWT_REFRESH_SECRET',
+    'LOGIN_CHALLENGE_HMAC_KEY',
+    'LOG_PSEUDONYM_KEY',
+  ];
 
   const defaultTrustedOrigins =
     'http://localhost:4200,http://localhost:5174,http://localhost:8080';
@@ -118,7 +125,12 @@ describe('configValidationSchema', () => {
   describe('authentication options', () => {
     it('should apply defaults for optional authentication keys', () => {
       expect(validValue(minimalEnv)).toMatchObject({
+        LOGIN_EMAIL_CONFIRMATION_ENABLED: false,
+        LOGIN_EMAIL_CONFIRMATION_METHOD: 'otp',
+        LOGIN_MAGIC_LINK_BASE_URL: 'http://localhost:4200/login/confirm',
         AUTH_COOKIE_SAMESITE: 'strict',
+        LOGIN_THROTTLE_TTL: 60000,
+        LOGIN_THROTTLE_LIMIT: 30,
       });
     });
 
@@ -169,6 +181,35 @@ describe('configValidationSchema', () => {
       expect(error?.message).toContain('JWT_ACCESS_SECRET');
       expect(error?.message).toContain('JWT_REFRESH_SECRET');
       expect(error?.message).not.toContain(shared);
+    });
+
+    it('should reject a login challenge key equal to the registration key', () => {
+      const { error } = validate({
+        ...minimalEnv,
+        LOGIN_CHALLENGE_HMAC_KEY: minimalEnv.REGISTRATION_SECRET_KEY,
+      });
+
+      expect(error?.message).toContain('LOGIN_CHALLENGE_HMAC_KEY');
+      expect(error?.message).toContain('REGISTRATION_SECRET_KEY');
+      expect(error?.message).not.toContain(minimalEnv.REGISTRATION_SECRET_KEY);
+    });
+
+    it('should accept magic_link as the login confirmation method', () => {
+      const value = validValue({
+        ...minimalEnv,
+        LOGIN_EMAIL_CONFIRMATION_METHOD: 'magic_link',
+      });
+
+      expect(value.LOGIN_EMAIL_CONFIRMATION_METHOD).toBe('magic_link');
+    });
+
+    it('should reject an unknown login confirmation method', () => {
+      const { error } = validate({
+        ...minimalEnv,
+        LOGIN_EMAIL_CONFIRMATION_METHOD: 'sms',
+      });
+
+      expect(error?.message).toContain('LOGIN_EMAIL_CONFIRMATION_METHOD');
     });
 
     it('should accept none as the auth cookie SameSite value', () => {

@@ -40,7 +40,17 @@ Guest registration (no session; registration never issues tokens):
 | `POST` | `/auth/register/confirm` | `200` account activated; body is `attemptId` + `code`, or `token` from the emailed link |
 | `POST` | `/auth/register/resend` | `202` new verification email for a pending account (at most once per 60 s) |
 
+Sign-in (tokens travel only in cookies; no response body ever carries a token):
+
+| Method | Path | Result |
+|--------|------|--------|
+| `POST` | `/auth/login` | `204` signed in, both cookies set (email confirmation off), or `202` with `attemptId` and a code or link emailed (confirmation on). `401 invalid_credentials` is identical for unknown email, wrong password and any non-active account |
+| `POST` | `/auth/login/confirm` | `204` signed in, both cookies set; body is `attemptId` + `code`, or `token` from the emailed link. Five wrong codes exhaust the attempt (`429`) |
+| `POST` | `/auth/login/resend` | `202` new code or link for an open attempt (at most once per 60 s); the previous secret stops working |
+
 Cross-origin frontends: a `POST` whose `Origin` header differs from the API host must come from an origin listed in `CORS_TRUSTED_ORIGINS` and carry `X-CSRF-Protection: 1`, otherwise it gets `403 csrf_rejected`; requests without `Origin` (curl, server-to-server) are not checked. A frontend on another site also needs `AUTH_COOKIE_SAMESITE=none`.
+
+Rate limits: 30 sign-ins per client IP per minute, and 5 failed sign-ins per (email, IP) per 15 minutes. A `429` for a waiting period carries a `Retry-After` header and `retryAfterSeconds`. The counters live in process memory: they are per instance and reset on restart, so behind several instances the effective limit multiplies.
 
 With `NODE_ENV=development` the OpenAPI UI is served at `/docs` (JSON at `/docs-json`); it is not served in other environments.
 
@@ -53,9 +63,9 @@ Keys are validated on startup; see `.env.example` for a working set. Registratio
 
 `REGISTRATION_SECRET_KEY`, `SMTP_HOST`, `SMTP_PORT` and `MAIL_FROM` have no default and are required even when verification is off.
 
-Authentication keys (defaults and meaning in [src/core/config/README.MD](src/core/config/README.MD#authentication-and-cors-options)): four have no default and the app does not boot without them: `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `JWT_ISSUER`, `JWT_AUDIENCE`. The two secrets must be at least 32 characters and differ from each other and from `REGISTRATION_SECRET_KEY`. `CORS_TRUSTED_ORIGINS` is also required when `NODE_ENV=production`.
+Authentication keys (defaults and meaning in [src/core/config/README.MD](src/core/config/README.MD#authentication-and-cors-options)): six have no default and the app does not boot without them: `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `JWT_ISSUER`, `JWT_AUDIENCE`, `LOGIN_CHALLENGE_HMAC_KEY`, `LOG_PSEUDONYM_KEY`. The four secrets must be at least 32 characters and differ from each other and from `REGISTRATION_SECRET_KEY`. `CORS_TRUSTED_ORIGINS` is also required when `NODE_ENV=production`.
 
-- `AUTH_COOKIE_SAMESITE`, `CORS_TRUSTED_ORIGINS`
+- `LOGIN_EMAIL_CONFIRMATION_ENABLED`, `LOGIN_EMAIL_CONFIRMATION_METHOD`, `LOGIN_MAGIC_LINK_BASE_URL`, `AUTH_COOKIE_SAMESITE`, `LOGIN_THROTTLE_TTL`, `LOGIN_THROTTLE_LIMIT`, `CORS_TRUSTED_ORIGINS`
 
 ## Docker
 

@@ -61,6 +61,12 @@ describe('User entity', () => {
     });
   });
 
+  it('should allow exactly the pending, active, blocked, deleting and deleted statuses', () => {
+    expect(Object.values(UserStatus).sort()).toEqual(
+      ['active', 'blocked', 'deleted', 'deleting', 'pending'].sort(),
+    );
+  });
+
   it('should keep created_at and updated_at as timestamptz', () => {
     expect(column('createdAt').mode).toBe('createDate');
     expect(column('createdAt').options).toMatchObject({

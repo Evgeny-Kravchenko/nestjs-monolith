@@ -15,5 +15,10 @@ export function throttlerOptions(config: ConfigService): ThrottlerOptions[] {
       ttl: Number(config.get('REGISTRATION_THROTTLE_TTL')),
       limit: Number(config.get('REGISTRATION_THROTTLE_LIMIT')),
     },
+    {
+      name: 'login',
+      ttl: Number(config.get('LOGIN_THROTTLE_TTL')),
+      limit: Number(config.get('LOGIN_THROTTLE_LIMIT')),
+    },
   ];
 }
