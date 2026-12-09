@@ -5,6 +5,7 @@ import { QueryFailedError, Repository } from 'typeorm';
 import { EmailAlreadyRegisteredError } from './email-already-registered.error';
 import { User } from './user.entity';
 import { UserStatus } from './user-status.enum';
+import { UserCredentials, UserStatusView } from './users.types';
 
 const UNIQUE_VIOLATION = '23505';
 const EMAIL_UNIQUE_INDEX = 'UQ_users_email';
@@ -26,6 +27,36 @@ export class UsersService {
 
   findByEmail(email: string): Promise<User | null> {
     return this.usersRepository.findOneBy({ email });
+  }
+
+  findCredentialsByEmail(email: string): Promise<UserCredentials | null> {
+    return this.usersRepository.findOne({
+      select: { id: true, status: true, passwordHash: true },
+      where: { email },
+    });
+  }
+
+  findStatusById(id: string): Promise<UserStatusView | null> {
+    return this.usersRepository.findOne({
+      select: { id: true, status: true },
+      where: { id },
+    });
+  }
+
+  findById(id: string): Promise<User | null> {
+    return this.usersRepository.findOne({
+      select: { id: true, email: true, status: true },
+      where: { id },
+    });
+  }
+
+  // Only meaningful inside the caller's transaction: the row stays locked until it ends
+  lockById(id: string): Promise<UserStatusView | null> {
+    return this.usersRepository.findOne({
+      select: { id: true, status: true },
+      where: { id },
+      lock: { mode: 'pessimistic_write' },
+    });
   }
 
   async activate(userId: string): Promise<void> {
